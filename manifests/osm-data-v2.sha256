@@ -1,0 +1,7 @@
+# OSM snapshot release, pinned by hash (README.md). Never replace the asset: a new snapshot is a new tag.
+# Helsinki, 60.1511-60.2171 N, 24.8807-25.0686 E; OSM base 2026-11-27T11:44:06Z..13:11:21Z; 35 tiles, margin 1000 m.
+# Data (c) OpenStreetMap contributors, ODbL 1.0.
+# repo: Open-TLC/osm-snapshots
+# tag: osm-data-v2
+# asset: osm-data-v2.tar.gz
+90af7a81b72ec9a013b3053b96bb81d643d411209275e20c00cb00347b12277c  osm_cache/area_helsinki.json
