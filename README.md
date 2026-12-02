@@ -15,11 +15,14 @@ file in it by sha256.
 
 | Release | Area | OSM as of | Files | Size |
 |---|---|---|---|---|
+| [`osm-data-v3`](https://github.com/Open-TLC/osm-snapshots/releases/tag/osm-data-v3) | `osm-data-v2` + fi.helsinki.540 (60.2403–60.2582 N, 25.0141–25.0503 E) + fi.helsinki.725 (60.2227–60.2407 N, 25.0614–25.0976 E), about 2 × 2 km each | Helsinki: as v2; 540, 725: 2026-12-02 06:58–07:10 UTC | `osm_cache/area_helsinki.json` (40 MB, same bytes as v2), `osm_cache/area_540.json` (1.4 MB), `osm_cache/area_725.json` (2.5 MB) | 7.1 MB `tar.gz` |
 | [`osm-data-v2`](https://github.com/Open-TLC/osm-snapshots/releases/tag/osm-data-v2) | Helsinki: 60.1511–60.2171 N, 24.8807–25.0686 E (about 7 × 10 km) | 2026-11-27 11:44–13:11 UTC | `osm_cache/area_helsinki.json` (40 MB) | 6.5 MB `tar.gz` |
 
 `osm-data-v2` covers the 107 signalised intersections Junctionary extracts, plus a 1000 m margin. It has
 79,057 elements with metadata and 219,640 skeleton nodes. There is no `osm-data-v1` here: that build left
 gaps between its tiles and was withdrawn before it was used.
+
+`osm-data-v3` adds two intersections outside the v2 area, each with its own file and a 1000 m margin. The v2 file is unchanged, and no area overlaps another, so the OSM extractor's file order does not matter.
 
 Rules:
 
@@ -32,8 +35,8 @@ Rules:
 No token is needed: the repo is public.
 
 ```sh
-python3 fetch_snapshot.py manifests/osm-data-v2.sha256 --dest DIR    # download, check, install
-python3 fetch_snapshot.py manifests/osm-data-v2.sha256 --dest DIR --check
+python3 fetch_snapshot.py manifests/osm-data-v3.sha256 --dest DIR    # download, check, install
+python3 fetch_snapshot.py manifests/osm-data-v3.sha256 --dest DIR --check
 ```
 
 `fetch_snapshot.py` is one stdlib-only file (Python 3.10.12, 3.11.4, 3.12 or later). Copy it next to
@@ -44,8 +47,8 @@ already matches.
 Without the script:
 
 ```sh
-curl -LO https://github.com/Open-TLC/osm-snapshots/releases/download/osm-data-v2/osm-data-v2.tar.gz
-tar xzf osm-data-v2.tar.gz && sha256sum -c manifests/osm-data-v2.sha256
+curl -LO https://github.com/Open-TLC/osm-snapshots/releases/download/osm-data-v3/osm-data-v3.tar.gz
+tar xzf osm-data-v3.tar.gz && sha256sum -c manifests/osm-data-v3.sha256
 ```
 
 **With the OSM extractor** ([Open-TLC/osm_extractor](https://github.com/Open-TLC/osm_extractor)): use
