@@ -1,11 +1,13 @@
 # OSM snapshots
 
-Fixed, versioned snapshots of OpenStreetMap data for the intersection areas we work on. They save the
-public Overpass servers from repeated requests and make runs and tests faster and repeatable: everyone
-reads the same data, and nobody waits for Overpass.
+Fixed, versioned snapshots of public data for the intersection areas we work on: OpenStreetMap and, from
+`osm-data-v4`, City of Helsinki registers. They save the
+public servers from repeated requests and make runs and tests faster and repeatable: everyone reads the
+same data, and nobody waits for a server.
 
 Data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the
-[Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). See
+[Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). City register data
+© City of Helsinki. See
 [LICENSE.md](LICENSE.md).
 
 ## Releases
@@ -15,6 +17,7 @@ file in it by sha256.
 
 | Release | Area | OSM as of | Files | Size |
 |---|---|---|---|---|
+| [`osm-data-v4`](https://github.com/Open-TLC/osm-snapshots/releases/tag/osm-data-v4) | as `osm-data-v3` | as v3; city registers: 2026-12-28 | the three `osm_cache/` files of v3 (same bytes) + `city_registers/area_helsinki.json`, `area_540.json`, `area_725.json` | 16.7 MB `tar.gz` |
 | [`osm-data-v3`](https://github.com/Open-TLC/osm-snapshots/releases/tag/osm-data-v3) | `osm-data-v2` + fi.helsinki.540 (60.2403–60.2582 N, 25.0141–25.0503 E) + fi.helsinki.725 (60.2227–60.2407 N, 25.0614–25.0976 E), about 2 × 2 km each | Helsinki: as v2; 540, 725: 2026-12-02 06:58–07:10 UTC | `osm_cache/area_helsinki.json` (40 MB, same bytes as v2), `osm_cache/area_540.json` (1.4 MB), `osm_cache/area_725.json` (2.5 MB) | 7.1 MB `tar.gz` |
 | [`osm-data-v2`](https://github.com/Open-TLC/osm-snapshots/releases/tag/osm-data-v2) | Helsinki: 60.1511–60.2171 N, 24.8807–25.0686 E (about 7 × 10 km) | 2026-11-27 11:44–13:11 UTC | `osm_cache/area_helsinki.json` (40 MB) | 6.5 MB `tar.gz` |
 
@@ -23,6 +26,8 @@ file in it by sha256.
 gaps between its tiles and was withdrawn before it was used.
 
 `osm-data-v3` adds two intersections outside the v2 area, each with its own file and a 1000 m margin. The v2 file is unchanged, and no area overlaps another, so the OSM extractor's file order does not matter.
+
+`osm-data-v4` adds City of Helsinki register data for the same three areas. The OSM files are unchanged.
 
 Rules:
 
@@ -35,8 +40,8 @@ Rules:
 No token is needed: the repo is public.
 
 ```sh
-python3 fetch_snapshot.py manifests/osm-data-v3.sha256 --dest DIR    # download, check, install
-python3 fetch_snapshot.py manifests/osm-data-v3.sha256 --dest DIR --check
+python3 fetch_snapshot.py manifests/osm-data-v4.sha256 --dest DIR    # download, check, install
+python3 fetch_snapshot.py manifests/osm-data-v4.sha256 --dest DIR --check
 ```
 
 `fetch_snapshot.py` is one stdlib-only file (Python 3.10.12, 3.11.4, 3.12 or later). Copy it next to
@@ -47,17 +52,17 @@ already matches.
 Without the script:
 
 ```sh
-curl -LO https://github.com/Open-TLC/osm-snapshots/releases/download/osm-data-v3/osm-data-v3.tar.gz
-tar xzf osm-data-v3.tar.gz && sha256sum -c manifests/osm-data-v3.sha256
+curl -LO https://github.com/Open-TLC/osm-snapshots/releases/download/osm-data-v4/osm-data-v4.tar.gz
+tar xzf osm-data-v4.tar.gz && sha256sum -c manifests/osm-data-v4.sha256
 ```
 
 **With the OSM extractor** ([Open-TLC/osm_extractor](https://github.com/Open-TLC/osm_extractor)): use
-`--dest <osm_extractor>/tmp`. The file lands in `tmp/osm_cache/`, and the extractor reads it wherever it
+`--dest <osm_extractor>/tmp`. The OSM files land in `tmp/osm_cache/`, and the extractor reads it wherever it
 covers the requested area. An area outside the snapshot is still fetched from Overpass.
 
 ## Format
 
-Each file is an Overpass API answer in JSON, the form the OSM extractor's cache reads:
+Each file in `osm_cache/` is an Overpass API answer in JSON, the form the OSM extractor's cache reads:
 
 - `osm3s`: the Overpass OSM base time and the ODbL copyright line;
 - `cache_meta`:
@@ -70,6 +75,13 @@ Each file is an Overpass API answer in JSON, the form the OSM extractor's cache 
 - `elements`: the OSM elements. The roads, paths, rail and signal features the extractor asks for come
   with metadata (`version`, `timestamp`, tags). Then come the "skeleton" nodes those ways use, with
   positions only.
+
+Each file in `city_registers/` holds the city's records for the same area, in EPSG:3879 (east, north):
+
+- `meta`: `bbox`, `crs`, `fetched_utc`, `rights_holder`, `sources`;
+- `layers`: GeoJSON features by layer name, with only the properties we use: carriageway areas, lamp posts
+  and stop shelters (YLRE), trees (tree register), buildings;
+- `cip_portals`: sign portal mounts from CityInfra.
 
 ## How a snapshot is made
 
@@ -88,6 +100,10 @@ osm-data build`).
 
 A new release is made rarely: when intersections are added outside the covered area, or to take in newer
 OSM edits.
+
+The city register files are built with `tools/build_city_registers.py` of the drawing extractor. It takes
+the areas from the OSM files and refuses to write when a layer is empty or its record count differs from the
+count the server gives.
 
 ## Adding a release
 

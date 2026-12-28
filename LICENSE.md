@@ -1,6 +1,6 @@
 # Licence
 
-## The data (release assets)
+## OpenStreetMap data (`osm_cache/` in the release assets)
 
 The snapshots published as release assets of this repository contain data from
 [OpenStreetMap](https://www.openstreetmap.org/).
@@ -20,6 +20,13 @@ In short, and the licence itself is what counts:
 
 The snapshots are unaltered extracts: Overpass API answers for an area, merged. Each file carries the
 Overpass copyright line in `osm3s.copyright`.
+
+## City of Helsinki data (`city_registers/` in the release assets, from `osm-data-v4`)
+
+**© City of Helsinki.** Records from the city's open map service (kartta.hel.fi: YLRE street and park
+registers, tree register, buildings) and CityInfra (cityinfra.api.hel.fi), fetched on the date in each
+file's `meta`. They are extracts: the areas above, only the properties we use, otherwise unchanged.
+**Attribute** the City of Helsinki in any public use. The city's own terms apply; this repository adds none.
 
 ## The scripts and documents
 

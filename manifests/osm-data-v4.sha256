@@ -1,0 +1,18 @@
+# Public-data snapshot release (OSM + City of Helsinki registers), pinned by hash (README.md). Never replace the asset: a new snapshot is a new tag.
+# osm_cache/ (OpenStreetMap, all three files unchanged from osm-data-v3):
+# Helsinki, 60.1511-60.2171 N, 24.8807-25.0686 E; OSM base 2026-11-27T11:44:06Z..13:11:21Z; 35 tiles, margin 1000 m (area_helsinki.json).
+# 540, 60.2403-60.2582 N, 25.0141-25.0503 E; OSM base 2026-12-02T06:58:34Z..07:03:36Z; 4 tiles, margin 1000 m (area_540.json, fi.helsinki.540).
+# 725, 60.2227-60.2407 N, 25.0614-25.0976 E; OSM base 2026-12-02T07:03:36Z..07:10:37Z; 4 tiles, margin 1000 m (area_725.json, fi.helsinki.725).
+# Data (c) OpenStreetMap contributors, ODbL 1.0.
+# city_registers/ (City of Helsinki, the same three areas, EPSG:3879; fetched 2026-12-28):
+# YLRE carriageway areas, lights and stop shelters; tree register; buildings (kartta.hel.fi WFS); CityInfra portal mounts.
+# Data (c) City of Helsinki.
+# repo: Open-TLC/osm-snapshots
+# tag: osm-data-v4
+# asset: osm-data-v4.tar.gz
+6f58f6c13598a878e7f1d406570e6d91d5cb5441234eaec6a584ceb403f0760c  city_registers/area_540.json
+a2de5f501008468f32a7db6572a58c323ecc82656b1330c586fced6c93efaea8  city_registers/area_725.json
+7b56454c4406e2895972f73dfb68bb104d28e608f51130e25a5302a00e1ae94c  city_registers/area_helsinki.json
+888ee3d2df648aa45cac3f059b761ce101d707ce39307d299dcf7923ca1698a4  osm_cache/area_540.json
+413a6b122b2f768c3b86d5a721a47e5e78dfba902864d40c8ee3b1046650943e  osm_cache/area_725.json
+90af7a81b72ec9a013b3053b96bb81d643d411209275e20c00cb00347b12277c  osm_cache/area_helsinki.json
