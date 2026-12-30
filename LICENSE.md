@@ -18,8 +18,9 @@ In short, and the licence itself is what counts:
 - **share alike:** if you publicly use an altered version of the data, or a database built from it,
   offer it under ODbL as well.
 
-The snapshots are unaltered extracts: Overpass API answers for an area, merged. Each file carries the
-Overpass copyright line in `osm3s.copyright`.
+The snapshots are unaltered extracts for an area: up to `osm-data-v4` Overpass API answers, merged; from
+`osm-data-v5` a cut from [Geofabrik](https://download.geofabrik.de/)'s dated extract of Finland. Each file
+carries the copyright line in `osm3s.copyright`.
 
 ## City of Helsinki data (`city_registers/` in the release assets, from `osm-data-v4`)
 

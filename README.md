@@ -17,6 +17,7 @@ file in it by sha256.
 
 | Release | Area | OSM as of | Files | Size |
 |---|---|---|---|---|
+| [`osm-data-v5`](https://github.com/Open-TLC/osm-snapshots/releases/tag/osm-data-v5) | as `osm-data-v3` | 2026-12-29 21:22:51 UTC, all three areas; city registers: as v4 | `osm_cache/area_helsinki.json` (40.7 MB), `area_540.json` (1.4 MB), `area_725.json` (2.5 MB), all new + the `city_registers/` files of v4 (same bytes) | 15.9 MB `tar.gz` |
 | [`osm-data-v4`](https://github.com/Open-TLC/osm-snapshots/releases/tag/osm-data-v4) | as `osm-data-v3` | as v3; city registers: 2026-12-28 | the three `osm_cache/` files of v3 (same bytes) + `city_registers/area_helsinki.json`, `area_540.json`, `area_725.json` | 16.7 MB `tar.gz` |
 | [`osm-data-v3`](https://github.com/Open-TLC/osm-snapshots/releases/tag/osm-data-v3) | `osm-data-v2` + fi.helsinki.540 (60.2403–60.2582 N, 25.0141–25.0503 E) + fi.helsinki.725 (60.2227–60.2407 N, 25.0614–25.0976 E), about 2 × 2 km each | Helsinki: as v2; 540, 725: 2026-12-02 06:58–07:10 UTC | `osm_cache/area_helsinki.json` (40 MB, same bytes as v2), `osm_cache/area_540.json` (1.4 MB), `osm_cache/area_725.json` (2.5 MB) | 7.1 MB `tar.gz` |
 | [`osm-data-v2`](https://github.com/Open-TLC/osm-snapshots/releases/tag/osm-data-v2) | Helsinki: 60.1511–60.2171 N, 24.8807–25.0686 E (about 7 × 10 km) | 2026-11-27 11:44–13:11 UTC | `osm_cache/area_helsinki.json` (40 MB) | 6.5 MB `tar.gz` |
@@ -29,6 +30,10 @@ gaps between its tiles and was withdrawn before it was used.
 
 `osm-data-v4` adds City of Helsinki register data for the same three areas. The OSM files are unchanged.
 
+`osm-data-v5` takes in the current OSM for the same three areas, all from one moment. It is the first one cut
+from a Geofabrik extract instead of fetched from Overpass, and the first with the turn-restriction relations
+and the ramps (`highway=*_link`). The register files are unchanged.
+
 Rules:
 
 - **An asset is never replaced.** A new snapshot gets a new tag and a new manifest, in the same commit.
@@ -40,8 +45,8 @@ Rules:
 No token is needed: the repo is public.
 
 ```sh
-python3 fetch_snapshot.py manifests/osm-data-v4.sha256 --dest DIR    # download, check, install
-python3 fetch_snapshot.py manifests/osm-data-v4.sha256 --dest DIR --check
+python3 fetch_snapshot.py manifests/osm-data-v5.sha256 --dest DIR    # download, check, install
+python3 fetch_snapshot.py manifests/osm-data-v5.sha256 --dest DIR --check
 ```
 
 `fetch_snapshot.py` is one stdlib-only file (Python 3.10.12, 3.11.4, 3.12 or later). Copy it next to
@@ -52,8 +57,8 @@ already matches.
 Without the script:
 
 ```sh
-curl -LO https://github.com/Open-TLC/osm-snapshots/releases/download/osm-data-v4/osm-data-v4.tar.gz
-tar xzf osm-data-v4.tar.gz && sha256sum -c manifests/osm-data-v4.sha256
+curl -LO https://github.com/Open-TLC/osm-snapshots/releases/download/osm-data-v5/osm-data-v5.tar.gz
+tar xzf osm-data-v5.tar.gz && sha256sum -c manifests/osm-data-v5.sha256
 ```
 
 **With the OSM extractor** ([Open-TLC/osm_extractor](https://github.com/Open-TLC/osm_extractor)): use
@@ -62,19 +67,20 @@ covers the requested area. An area outside the snapshot is still fetched from Ov
 
 ## Format
 
-Each file in `osm_cache/` is an Overpass API answer in JSON, the form the OSM extractor's cache reads:
+Each file in `osm_cache/` is JSON in the form of an Overpass API answer, the form the OSM extractor's cache reads:
 
-- `osm3s`: the Overpass OSM base time and the ODbL copyright line;
+- `osm3s`: the OSM base time and the ODbL copyright line;
 - `cache_meta`:
   - `name`, `bbox` (south, west, north, east);
   - `release`;
   - `fetched_at`;
-  - `osm_base` (oldest and newest tile);
-  - `tiles`;
+  - `osm_base` (up to v4: oldest and newest tile);
+  - `tiles` (up to v4), `source` (from v5: the Geofabrik file and its sha256);
   - `margin_m`;
 - `elements`: the OSM elements. The roads, paths, rail and signal features the extractor asks for come
   with metadata (`version`, `timestamp`, tags). Then come the "skeleton" nodes those ways use, with
-  positions only.
+  positions only. From v5 also the turn-restriction relations and the `highway=*_link` ways. Up to v4 the
+  elements also carry `user`, `uid` and `changeset`; Geofabrik's public files leave those out.
 
 Each file in `city_registers/` holds the city's records for the same area, in EPSG:3879 (east, north):
 
@@ -85,8 +91,13 @@ Each file in `city_registers/` holds the city's records for the same area, in EP
 
 ## How a snapshot is made
 
-[Junctionary](https://github.com/conveqs-fi/Junctionary) builds the snapshots (`python -m junctionary
-osm-data build`).
+**From `osm-data-v5`:** the areas are cut from one dated Geofabrik Finland extract (`finland-YYMMDD.osm.pbf`,
+named with its sha256 in the manifest) with the OSM extractor's own selection (`src/extractor/pbf_cache.py`),
+plus the `highway=*_link` ways. Everything is from one moment, no public server is queried, and no way lacks
+a node.
+
+**Up to `osm-data-v4`:** [Junctionary](https://github.com/conveqs-fi/Junctionary) built the snapshots
+(`python -m junctionary osm-data build`).
 
 1. **The area:** the positions of all its intersections, plus a margin.
 2. **Fetching:** the area is fetched from Overpass in overlapping square tiles of about 1.5 km, with the OSM
