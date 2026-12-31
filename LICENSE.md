@@ -29,6 +29,14 @@ registers, tree register, buildings) and CityInfra (cityinfra.api.hel.fi), fetch
 file's `meta`. They are extracts: the areas above, only the properties we use, otherwise unchanged.
 **Attribute** the City of Helsinki in any public use. The city's own terms apply; this repository adds none.
 
+## DigiRoad data (`digiroad/` in the release assets, from `osm-data-v6`)
+
+**© Väylävirasto (Finnish Transport Infrastructure Agency), Digiroad.** From the open WFS
+(avoinapi.vaylapilvi.fi), fetched at the time in each file's `area_meta`, under
+[Creative Commons Attribution 4.0 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). They are
+extracts: four layers for the areas above, the features themselves unaltered. **Attribute** Väylävirasto /
+Digiroad in any public use.
+
 ## The scripts and documents
 
 `fetch_snapshot.py`, the manifests and this repository's documents are under the MIT licence:

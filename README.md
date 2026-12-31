@@ -1,13 +1,14 @@
 # OSM snapshots
 
-Fixed, versioned snapshots of public data for the intersection areas we work on: OpenStreetMap and, from
-`osm-data-v4`, City of Helsinki registers. They save the
+Fixed, versioned snapshots of public data for the intersection areas we work on: OpenStreetMap, City of
+Helsinki registers (from `osm-data-v4`) and DigiRoad (from `osm-data-v6`). They save the
 public servers from repeated requests and make runs and tests faster and repeatable: everyone reads the
 same data, and nobody waits for a server.
 
 Data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the
 [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). City register data
-© City of Helsinki. See
+© City of Helsinki. DigiRoad data © Väylävirasto,
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See
 [LICENSE.md](LICENSE.md).
 
 ## Releases
@@ -17,6 +18,7 @@ file in it by sha256.
 
 | Release | Area | OSM as of | Files | Size |
 |---|---|---|---|---|
+| [`osm-data-v6`](https://github.com/Open-TLC/osm-snapshots/releases/tag/osm-data-v6) | as `osm-data-v3` | as v5; city registers: as v4; DigiRoad: 2026-12-31 | the `osm_cache/` and `city_registers/` files of v5 (same bytes) + `digiroad/area_helsinki.json` (20.8 MB), `area_540.json` (1.3 MB), `area_725.json` (1.9 MB) | 20.5 MB `tar.gz` |
 | [`osm-data-v5`](https://github.com/Open-TLC/osm-snapshots/releases/tag/osm-data-v5) | as `osm-data-v3` | 2026-12-29 21:22:51 UTC, all three areas; city registers: as v4 | `osm_cache/area_helsinki.json` (40.7 MB), `area_540.json` (1.4 MB), `area_725.json` (2.5 MB), all new + the `city_registers/` files of v4 (same bytes) | 15.9 MB `tar.gz` |
 | [`osm-data-v4`](https://github.com/Open-TLC/osm-snapshots/releases/tag/osm-data-v4) | as `osm-data-v3` | as v3; city registers: 2026-12-28 | the three `osm_cache/` files of v3 (same bytes) + `city_registers/area_helsinki.json`, `area_540.json`, `area_725.json` | 16.7 MB `tar.gz` |
 | [`osm-data-v3`](https://github.com/Open-TLC/osm-snapshots/releases/tag/osm-data-v3) | `osm-data-v2` + fi.helsinki.540 (60.2403–60.2582 N, 25.0141–25.0503 E) + fi.helsinki.725 (60.2227–60.2407 N, 25.0614–25.0976 E), about 2 × 2 km each | Helsinki: as v2; 540, 725: 2026-12-02 06:58–07:10 UTC | `osm_cache/area_helsinki.json` (40 MB, same bytes as v2), `osm_cache/area_540.json` (1.4 MB), `osm_cache/area_725.json` (2.5 MB) | 7.1 MB `tar.gz` |
@@ -34,6 +36,8 @@ gaps between its tiles and was withdrawn before it was used.
 from a Geofabrik extract instead of fetched from Overpass, and the first with the turn-restriction relations
 and the ramps (`highway=*_link`). The register files are unchanged.
 
+`osm-data-v6` adds DigiRoad for the same three areas. The OSM and register files are unchanged.
+
 Rules:
 
 - **An asset is never replaced.** A new snapshot gets a new tag and a new manifest, in the same commit.
@@ -45,8 +49,8 @@ Rules:
 No token is needed: the repo is public.
 
 ```sh
-python3 fetch_snapshot.py manifests/osm-data-v5.sha256 --dest DIR    # download, check, install
-python3 fetch_snapshot.py manifests/osm-data-v5.sha256 --dest DIR --check
+python3 fetch_snapshot.py manifests/osm-data-v6.sha256 --dest DIR    # download, check, install
+python3 fetch_snapshot.py manifests/osm-data-v6.sha256 --dest DIR --check
 ```
 
 `fetch_snapshot.py` is one stdlib-only file (Python 3.10.12, 3.11.4, 3.12 or later). Copy it next to
@@ -57,13 +61,14 @@ already matches.
 Without the script:
 
 ```sh
-curl -LO https://github.com/Open-TLC/osm-snapshots/releases/download/osm-data-v5/osm-data-v5.tar.gz
-tar xzf osm-data-v5.tar.gz && sha256sum -c manifests/osm-data-v5.sha256
+curl -LO https://github.com/Open-TLC/osm-snapshots/releases/download/osm-data-v6/osm-data-v6.tar.gz
+tar xzf osm-data-v6.tar.gz && sha256sum -c manifests/osm-data-v6.sha256
 ```
 
 **With the OSM extractor** ([Open-TLC/osm_extractor](https://github.com/Open-TLC/osm_extractor)): use
 `--dest <osm_extractor>/tmp`. The OSM files land in `tmp/osm_cache/`, and the extractor reads it wherever it
-covers the requested area. An area outside the snapshot is still fetched from Overpass.
+covers the requested area. An area outside the snapshot is still fetched from Overpass. The DigiRoad files
+land in `tmp/digiroad/`; `--digiroad-area area_540` reads that file only, never the live service.
 
 ## Format
 
@@ -88,6 +93,14 @@ Each file in `city_registers/` holds the city's records for the same area, in EP
 - `layers`: GeoJSON features by layer name, with only the properties we use: carriageway areas, lamp posts
   and stop shelters (YLRE), trees (tree register), buildings;
 - `cip_portals`: sign portal mounts from CityInfra.
+
+Each file in `digiroad/` (from v6) holds DigiRoad for the same area as the `osm_cache/` file of that name:
+
+- `area_meta`: `name`, `bbox` (south, west, north, east), `fetched_at`, `copyright`, `feature_counts`,
+  `release`;
+- `layers`: by feature type, the service's `url` and its GeoJSON `features`, unaltered, in WGS84 (longitude,
+  latitude): road links (`dr_tielinkki_toim_lk`), lane counts (`dr_kaistojen_lukumaara`), speed limits
+  (`dr_nopeusrajoitus`) and junction nodes (`solmut`).
 
 ## How a snapshot is made
 
@@ -115,6 +128,10 @@ OSM edits.
 The city register files are built with `tools/build_city_registers.py` of the drawing extractor. It takes
 the areas from the OSM files and refuses to write when a layer is empty or its record count differs from the
 count the server gives.
+
+The DigiRoad files are built with `scripts/fetch_digiroad_areas.py` of the OSM extractor, from Väylävirasto's
+open WFS. It takes the areas from the OSM files and writes a layer only when it has as many different
+features as the server counts.
 
 ## Adding a release
 
